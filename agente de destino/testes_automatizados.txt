@@ -1,0 +1,31 @@
+OK rápido automático com recorte Brasil
+OK livre força chamada mesmo com catálogo suficiente
+OK catálogo explícito restringe opções
+OK neve e cerveja em linguagem natural sem catálogo
+OK interesse desconhecido aciona modo aberto
+OK perfil sem geografia é global
+OK país internacional estruturado
+OK destino específico fora do catálogo
+OK exclusão internacional por ID
+OK exclusão local
+OK duplicatas com localidade diferente
+OK restrição obrigatória não confirmada
+OK dados insuficientes sem chamada
+OK entrada inválida
+OK perfil inválido JSON
+OK falha HTTP
+OK truncamento
+OK JSON inválido
+OK atrações inválidas
+OK compatibilidade com catálogo em linguagem natural
+OK catálogo não aceita destino inventado
+OK perfil estruturado tem precedência
+OK modo inválido
+OK modelo e porta corretos
+OK schema compacto e teto reduzido
+OK perfil estruturado elimina extração no schema
+OK timeout tem diagnóstico específico
+OK perfil alucinado é descartado; pedido preservado
+OK status restrição com destinos descarta candidatos sem erro técnico
+OK resposta compacta sem perfil
+30 testes aprovados; simulação dos nós Code, não execução real no n8n/LM Studio.
