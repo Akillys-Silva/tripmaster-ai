@@ -1,0 +1,40 @@
+{
+  "perfil_usuario": {
+    "destino_desejado": null,
+    "regiao": "Nordeste",
+    "origem": null,
+    "orcamento": {
+      "valor": 8000,
+      "moeda": "BRL",
+      "texto_original": "até R$ 8.000"
+    },
+    "duracao_dias": null,
+    "periodo_viagem": "julho",
+    "quantidade_viajantes": null,
+    "composicao_viajantes": ["família"],
+    "estilo_viagem": ["praias", "cultura local"],
+    "interesses": ["praias", "cultura local"],
+    "preferencias": [],
+    "restricoes_necessidades": []
+  },
+  "destinos": {
+    "status": "pendente",
+    "conteudo": null
+  },
+  "transporte": {
+    "status": "pendente",
+    "conteudo": null
+  },
+  "hospedagem": {
+    "status": "pendente",
+    "conteudo": null
+  },
+  "financeiro": {
+    "status": "pendente",
+    "conteudo": null
+  },
+  "experiencias_locais": {
+    "status": "pendente",
+    "conteudo": null
+  }
+}
