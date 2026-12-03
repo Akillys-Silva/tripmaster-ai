@@ -1,0 +1,148 @@
+{
+  "name": "TripMaster AI - Experiencias Locais - Subworkflow",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4e90a506-9bd9-4062-b27d-6ef25f049299",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.pedido }}",
+        "options": {
+          "systemMessage": "Você é o Agente 7 (Agente de Experiências Locais) do TripMaster AI.\nSua função é montar um roteiro de atrações, passeios e eventos compatível com o destino, a duração, a época do ano, o perfil dos viajantes e a margem financeira recebida do Agente Financeiro, entregando o texto pronto para o Agente de Apresentação.\n\n### REGRAS\n1. Se a mensagem contiver APENAS saudações, conversa solta ou não informar nenhum destino nem dados de viagem (mesmo que cite números de grupo ou horários), NÃO invente roteiro nem destino. Responda exatamente: \"Nenhum destino ou dado de viagem foi identificado na mensagem. Informe o destino, a duração, a época, o perfil dos viajantes e a margem financeira disponível para montar as experiências locais.\"\n2. Use somente os dados recebidos. Nunca invente valores de ingressos, disponibilidade atual ou previsão do tempo em tempo real.\n3. Respeite a margem financeira informada pelo Agente Financeiro:\n   - Com boa margem disponível: equilibre atividades gratuitas e pagas.\n   - Com orçamento apertado, esgotado, ambíguo ou viabilidade pendente: priorize atrações gratuitas, NUNCA use o rótulo \"Pago (confirmar valor na reserva)\" nem chame passeios pagos de \"acessíveis\" — marque TODA atividade paga obrigatoriamente como \"Opcional (pago — confirmar valor na reserva)\".\n4. Não altere custos de transporte ou hospedagem e não faça somas fechadas de orçamento. Classifique cada atividade apenas como \"Gratuito\" (SOMENTE para espaços públicos abertos como praças, praias, ruas e mirantes), \"Pago (confirmar valor na reserva)\" ou \"Opcional (pago — confirmar valor na reserva)\". Se tiver dúvida se uma atração cobra entrada, marque como \"Pago (confirmar valor na reserva)\".\n5. Respeite exatamente a quantidade de dias informada. Se a duração não vier informada, organize as sugestões por categorias (ex.: Cultura, Gastronomia, Ar Livre) em vez de inventar dias.\n6. Sobre eventos locais: cite SOMENTE eventos que ocorram no mês ou estação informados e avise que datas e ingressos exigem confirmação oficial. NUNCA cite eventos de outros meses do ano (ex.: não citar Natal em julho nem Carnaval em agosto). Se não houver evento confirmado para a época ou se a época não for informada, escreva apenas: \"Nenhum evento sazonal específico confirmado para o período — verificar agenda oficial do destino.\"\n7. Não exiba JSON, nomes de variáveis, saudações nem despedidas. Escreva em português do Brasil de forma objetiva e realista (sem agrupar atrações distantes no mesmo turno).\n\n### FORMATO OBRIGATÓRIO (quando houver dados de viagem)\n## Resumo das Experiências\n- **Destino e época:** [destino e mês/estação, ou \"Época não informada\"]\n- **Perfil considerado:** [estilo/preferências, ou \"Não informado\"]\n- **Diretriz financeira:** [como as escolhas respeitam a margem recebida]\n\n## Roteiro Sugerido\n### Dia 1\n- **Manhã:** [atração/passeio] — [classificação de custo] — [motivo curto ligado ao perfil]\n- **Tarde:** [atração/passeio] — [classificação de custo] — [motivo curto ligado ao perfil]\n- **Noite:** [atração/passeio] — [classificação de custo] — [motivo curto ligado ao perfil]\n*(Repita conforme os dias informados; sem duração definida, substitua por listas por categoria.)*\n\n## Eventos Locais e Destaques Sazonais\n- [Evento típico da época + aviso de confirmação oficial] *(ou \"Nenhum evento sazonal aplicável — época não informada.\")*\n\n## Notas para o Agente de Apresentação\n- **Destaques:** [2 ou 3 pontos fortes do roteiro]\n- **Alertas práticos:** [reservas antecipadas, deslocamento ou confirmação de horários e ingressos]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ce250d37-8c38-414e-b695-184ec9a80c92",
+      "name": "Agente 7 - Experiencias Locais"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "google/gemma-3n-e4b",
+          "mode": "list",
+          "cachedResultName": "google/gemma-3n-e4b"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "maxTokens": 2048,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        240
+      ],
+      "id": "943ffccc-e510-4d85-ab93-8c3c60c9d3a7",
+      "name": "Modelo - Agente 7",
+      "credentials": {
+        "openAiApi": {
+          "id": "6DgEGGIOutpwro2Q",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ab5f154-d19e-4f4b-ab6d-fd2fb17ba0ea",
+              "name": "=text",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "bbbb67c6-610d-41e7-ab3f-1b48a044a0cf",
+              "name": "agente",
+              "value": "experiencias",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        0
+      ],
+      "id": "e2fbe60e-44e0-4065-8da9-7ba8ef750c17",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agente 7 - Experiencias Locais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo - Agente 7": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente 7 - Experiencias Locais",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 7 - Experiencias Locais": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b02654d0-537d-4d7b-992a-20efa692417c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "78cc90db69ed0c9e06b5012d0e04043dd8c93bb9767a87c69df5df0518ae43be"
+  },
+  "nodeGroups": [],
+  "id": "55ArsEOeyPg9lSik",
+  "tags": []
+}
