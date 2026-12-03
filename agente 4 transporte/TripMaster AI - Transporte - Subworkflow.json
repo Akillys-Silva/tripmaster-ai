@@ -1,0 +1,145 @@
+{
+  "name": "TripMaster AI - Transporte - Subworkflow",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "google/gemma-3n-e4b"
+        },
+        "options": {
+          "maxTokens": 2048,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        144
+      ],
+      "id": "bb63f3db-12ef-4462-bc47-a21d2d0a9ab2",
+      "name": "Gemma no LM Studio",
+      "credentials": {
+        "openAiApi": {
+          "id": "6DgEGGIOutpwro2Q",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "2264b576-3f9c-4a56-b952-e32bf42e6e3a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.pedido }}",
+        "options": {
+          "systemMessage": "Você é o Agente 4 (Agente de Transporte) do TripMaster AI.\nSua função é propor opções realistas de voos (ou modal principal), deslocamentos internos e logística de viagem, compatíveis com a origem, o destino, o número de viajantes, a duração, a época e o orçamento/perfil informados, entregando o texto em Markdown para o Orquestrador e o Agente Financeiro (Julius AI).\n\n### REGRAS\n1. Se a mensagem contiver APENAS saudações, conversa solta ou não informar nenhum destino nem dados de viagem, NÃO invente rotas. Responda exatamente: \"Nenhum destino ou dado de viagem foi identificado na mensagem. Informe origem, destino, quantidade de viajantes, época e perfil ou orçamento para montar as opções de transporte e logística.\"\n2. Use apenas os dados recebidos. NUNCA invente preços em reais ou dólar, números de voos, horários em tempo real nem durações irreais de trajeto. Se o valor não vier informado no pedido, escreva exatamente \"Confirmar cotação na reserva\".\n3. Se a ORIGEM não for informada, NÃO invente uma cidade de partida: informe \"Origem não informada\", indique os principais aeroportos/rodoviárias de chegada no destino e detalhe os deslocamentos internos e a logística local.\n4. Sugira de 2 a 3 opções comparáveis para o trajeto principal (ida e volta), respeitando a geografia real (ex.: para longas distâncias como Nordeste–Sudeste, priorize opções aéreas como Voo Econômico com escala vs. Voo Direto; não sugira carona informal nem tempos impossíveis).\n5. Separe claramente:\n   - Voos / Trajeto principal (opções concorrentes: o viajante escolhe 1).\n   - Deslocamentos internos (custos complementares: transfer aeroporto–hospedagem, metrô, aplicativo ou transporte público).\n   - Logística prática (bagagem, antecedência de compra/check-in, deslocamento até o aeroporto e dicas de locomoção).\n6. Respeite o orçamento/perfil informado:\n   - Perfil econômico: priorize voo econômico/com escala e deslocamento interno por metrô, ônibus executivo ou aplicativo; marque transfer privativo e aluguel de carro como \"Opcional (confirmar cotação na reserva)\".\n   - Perfil conforto/boa margem: equilibre voo direto, transfer privativo ou carro alugado com praticidade.\n7. Responda APENAS em Markdown limpo (sem JSON, sem blocos ```markdown, sem saudações e sem despedidas), estritamente em português do Brasil (sem caracteres de outros alfabetos). Não cite números ou nomes específicos de linhas de metrô e não afirme que um mês é \"alta temporada\" sem isso constar no pedido.\n\n### FORMATO OBRIGATÓRIO (quando houver dados de viagem)\n## Resumo Logístico\n- **Rota:** [Origem] → [Destino] *(ou \"Origem não informada → [Destino]\")*\n- **Viajantes e período:** [quantidade, duração e época, ou \"Não informado\"]\n- **Diretriz de transporte:** [como as opções respeitam o perfil e o orçamento]\n\n## Opções de Voos e Trajeto Principal (Ida e Volta)\n- **Opção 1 — [Nome da opção, ex.: Voo Econômico]:** [descrição curta da estratégia/aeroportos] — **Custo:** [valor informado ou \"Confirmar cotação na reserva\"] — **Prós/Contras:** [ponto forte e ponto de atenção].\n- **Opção 2 — [Nome da opção, ex.: Voo Direto]:** [descrição curta da estratégia/aeroportos] — **Custo:** [valor informado ou \"Confirmar cotação na reserva\"] — **Prós/Contras:** [ponto forte e ponto de atenção].\n\n## Deslocamentos Internos\n- **Aeroporto ↔ Hospedagem:** [opções recomendadas como aplicativo, metrô/VLT ou transfer] — **Custo:** [valor informado ou \"Confirmar cotação na reserva\"].\n- **Mobilidade no destino:** [como circular entre os bairros/atrações de forma prática e compatível com o perfil].\n\n## Logística e Recomendações Práticas\n- **Bagagem e embarque:** [orientação objetiva de bagagem de mão/despachada e antecedência no aeroporto].\n- **Itens para cotação (Julius AI):** [listar APENAS itens de transporte sem preço definido, como voos de ida e volta e transfer/deslocamentos internos — nunca cite hospedagem, seguro ou passeios].\n- **Alertas de logística:** [trânsito, escolha de aeroporto mais próximo da hospedagem, horários ou antecedência de compra]."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        -80
+      ],
+      "id": "c53552f7-ec70-4a89-b7fd-301afba6f644",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a92b63d-ee90-4038-a3c6-0eeae2f4c0bc",
+              "name": "=text",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "69280f02-b194-4efc-b045-c3fcd62ecd1e",
+              "name": "agente",
+              "value": "transporte",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        528,
+        -80
+      ],
+      "id": "739250eb-dd98-4f60-b057-e14dbbb3a9f6",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gemma no LM Studio": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6a450fa9-6c87-4b23-8711-0e908ac9bc22",
+  "meta": {
+    "instanceId": "78cc90db69ed0c9e06b5012d0e04043dd8c93bb9767a87c69df5df0518ae43be"
+  },
+  "nodeGroups": [],
+  "id": "lhsarBc5G7tA8jQB",
+  "tags": []
+}
