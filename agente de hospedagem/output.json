@@ -1,0 +1,43 @@
+[
+    {
+        {
+            "destino": "Recife (PE)",
+            "quantidade_pessoas": 2,
+            "quantidade_noites": 5,
+            "orcamento_hospedagem": 5000,
+            "opcoes": [
+                {
+                    "categoria": "economica",
+                    "tipo": "Pousada",
+                    "regiao": "Boa Vista",
+                    "diferenciais": "Localização central, café da manhã incluso, ambiente familiar.",
+                    "diaria_estimada": 350,
+                    "total_estimado": 1750,
+                    "dentro_do_orcamento": true
+                },
+                {
+                    "categoria": "intermediaria",
+                    "tipo": "Hotel 3 estrelas",
+                    "regiao": "Boa Vista",
+                    "diferenciais": "Quartos confortáveis, piscina, restaurante, boa localização.",
+                    "diaria_estimada": 450,
+                    "total_estimado": 2250,
+                    "dentro_do_orcamento": true
+                },
+                {
+                    "categoria": "premium",
+                    "tipo": "Hotel 4 estrelas",
+                    "regiao": "Boa Vista",
+                    "diferenciais": "Suítes espaçosas, vista para o mar, serviço de quarto, restaurante de alta qualidade.",
+                    "diaria_estimada": 600,
+                    "total_estimado": 3000,
+                    "dentro_do_orcamento": true
+                }
+            ],
+            "recomendada": "intermediaria",
+            "justificativa": "A opção intermediária oferece um bom equilíbrio entre conforto, localização e custo-benefício, atendendo às preferências do viajante e se mantendo dentro do orçamento disponível.",
+            "observacoes": "Os valores são estimativas e podem variar dependendo da época da reserva e da disponibilidade. Recomenda-se verificar as condições de cancelamento antes da reserva.",
+            "valores_estimados": true
+        }
+    }
+]

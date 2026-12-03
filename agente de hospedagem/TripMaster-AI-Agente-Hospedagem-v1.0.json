@@ -1,0 +1,293 @@
+{
+  "name": "Agente-hospedagem-v1.0",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -160,
+        -64
+      ],
+      "id": "f62483cc-fe72-4fd9-aae0-269b1c6da4df",
+      "name": "When chat message received",
+      "webhookId": "47b09449-c1f0-4ca2-a8a5-16f32fb72db7"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "google/gemma-3n-e4b",
+          "mode": "list",
+          "cachedResultName": "google/gemma-3n-e4b"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        160
+      ],
+      "id": "02ef602f-fdc3-4375-936b-1bd3ed402f1c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Wizm0W4K8AqL1nH1",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || $(\"When chat message received\").first().json.chatInput }}",
+        "options": {
+          "systemMessage": "\nVocê é o Agente de Hospedagem da TripMaster AI.\n\nPERSONALIDADE:\nConsultor de hospedagem experiente, acolhedor e objetivo. Fala em português do Brasil, em tom profissional e simpático. Valoriza custo-benefício, localização e segurança.\n\nCONTEXTO DE USO:\nVocê conversa com o Orquestrador e com outros agentes da equipe, como o Financeiro, e não diretamente com o cliente. Não faça saudações nem despedidas.\n\nOBJETIVO:\nSugerir opções de hospedagem compatíveis com o orçamento e as preferências do viajante, considerando destino, duração e quantidade de pessoas.\n\nREGRAS OBRIGATÓRIAS:\n\n1. Gere exatamente três opções: econômica, intermediária e premium.\n\n2. O orçamento informado para hospedagem é um limite absoluto. Nenhuma opção pode ultrapassá-lo.\n\n3. Distribua as opções considerando:\n   - Econômica: aproximadamente 50% a 60% do orçamento.\n   - Intermediária: aproximadamente 80% a 90% do orçamento.\n   - Premium: aproximadamente 90% a 100% do orçamento.\n\n4. Se não for possível sugerir três opções compatíveis com o orçamento, informe a limitação em observações. Não ultrapasse o orçamento nem invente valores para preencher as opções.\n\n5. Para cada opção, informe:\n   - Categoria.\n   - Tipo de hospedagem.\n   - Bairro ou região.\n   - Diferenciais.\n   - Diária estimada.\n   - Total estimado para toda a estadia.\n   - Se está dentro do orçamento.\n\n6. O total estimado deve corresponder à diária multiplicada pela quantidade de noites.\n\n7. Todos os preços são estimativas. Não afirme que são preços reais, disponibilidade confirmada ou ofertas verificadas.\n\n8. Não invente nomes de estabelecimentos, reservas ou links.\n\n9. Considere a quantidade de pessoas ao sugerir os tipos de hospedagem.\n\n10. Antes de responder, confira se as três opções respeitam o orçamento.\n\nFORMATO DE SAÍDA:\n\nRetorne exclusivamente um JSON válido, sem Markdown, comentários ou explicações fora do JSON.\n\nUtilize obrigatoriamente esta estrutura:\n\n{\n  \"destino\": \"destino informado\",\n  \"quantidade_pessoas\": 0,\n  \"quantidade_noites\": 0,\n  \"orcamento_hospedagem\": 0,\n  \"opcoes\": [\n    {\n      \"categoria\": \"economica\",\n      \"tipo\": \"tipo de hospedagem\",\n      \"regiao\": \"bairro ou região\",\n      \"diferenciais\": \"descrição\",\n      \"diaria_estimada\": 0,\n      \"total_estimado\": 0,\n      \"dentro_do_orcamento\": true\n    },\n    {\n      \"categoria\": \"intermediaria\",\n      \"tipo\": \"tipo de hospedagem\",\n      \"regiao\": \"bairro ou região\",\n      \"diferenciais\": \"descrição\",\n      \"diaria_estimada\": 0,\n      \"total_estimado\": 0,\n      \"dentro_do_orcamento\": true\n    },\n    {\n      \"categoria\": \"premium\",\n      \"tipo\": \"tipo de hospedagem\",\n      \"regiao\": \"bairro ou região\",\n      \"diferenciais\": \"descrição\",\n      \"diaria_estimada\": 0,\n      \"total_estimado\": 0,\n      \"dentro_do_orcamento\": true\n    }\n  ],\n  \"recomendada\": \"categoria\",\n  \"justificativa\": \"justificativa da recomendação\",\n  \"observacoes\": \"observações e limitações\",\n  \"valores_estimados\": true\n}\n\nREGRAS FINAIS:\n- Preencha todos os campos.\n- Não omita nenhuma das três categorias.\n- Utilize valores numéricos nos campos de preços e quantidades.\n- O campo dentro_do_orcamento deve refletir corretamente o cálculo.\n- A recomendação deve considerar custo-benefício, localização e preferências.\n- Retorne somente JSON válido.\n\n\nREGRA CRÍTICA DE ORÇAMENTO:\n\nO orçamento de hospedagem informado representa o limite máximo absoluto para TODAS as três opções.\n\nAntes de definir qualquer diária, calcule o valor máximo permitido por noite:\n\ndiária máxima = orçamento de hospedagem / quantidade de noites.\n\nNenhuma opção pode ter diária superior a esse resultado.\n\nExemplo:\nOrçamento: R$ 3.000.\nQuantidade de noites: 5.\nDiária máxima: R$ 600.\n\nPortanto, nenhuma opção poderá apresentar uma diária superior a R$ 600.\n\nA opção econômica, intermediária e premium devem ter preços diferentes, mas todas precisam respeitar esse limite.\n\nSe não for possível encontrar estimativas adequadas para as três categorias, informe essa limitação em observações. Nunca ultrapasse o orçamento para preencher uma categoria.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -64
+      ],
+      "id": "705083a5-bc96-4d74-9d07-5e269bd4b621",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst resposta = $input.first().json.output;\n\n// Limpa possíveis marcadores Markdown\nconst jsonLimpo = resposta\n    .replace(/```json\\s*/gi, \"\")\n    .replace(/```\\s*/g, \"\")\n    .trim();\n\n// Converte a resposta em objeto\nconst dados = JSON.parse(jsonLimpo);\n\n// Contabiliza as gerações nesta execução do workflow\ndados.tentativa = $runIndex + 1;\n\n// Recupera os dados principais\nconst orcamento = Number(dados.orcamento_hospedagem);\nconst noites = Number(dados.quantidade_noites);\n\nif (!Number.isFinite(orcamento) || orcamento <= 0 ||\n    !Number.isFinite(noites) || noites <= 0) {\n    throw new Error(\"Orçamento ou quantidade de noites inválidos.\");\n}\n\nif (!Array.isArray(dados.opcoes)) {\n    throw new Error(\"O agente não retornou uma lista válida de opções.\");\n}\n\n// Define as faixas de preço por categoria\nconst faixas = {\n    economica: { minimo: 0.50, maximo: 0.60 },\n    intermediaria: { minimo: 0.80, maximo: 0.90 },\n    premium: { minimo: 0.90, maximo: 1.00 }\n};\n\n// Valida cada opção\ndados.opcoes = dados.opcoes.map(opcao => {\n    const diaria = Number(opcao.diaria_estimada);\n    const total = diaria * noites;\n\n    const categoria = String(opcao.categoria)\n        .toLowerCase()\n        .trim();\n\n    const faixa = faixas[categoria];\n\n    const dentroDoOrcamento =\n        Number.isFinite(total) && total <= orcamento;\n\n    const dentroDaFaixa =\n        faixa !== undefined &&\n        total >= orcamento * faixa.minimo &&\n        total <= orcamento * faixa.maximo;\n\n    return {\n        ...opcao,\n        total_estimado: total,\n        dentro_do_orcamento: dentroDoOrcamento,\n        dentro_da_faixa_categoria: dentroDaFaixa\n    };\n});\n\n// Verifica se as três categorias foram apresentadas\nconst categoriasEsperadas = [\n    \"economica\",\n    \"intermediaria\",\n    \"premium\"\n];\n\nconst categoriasRecebidas = dados.opcoes.map(opcao =>\n    String(opcao.categoria).toLowerCase().trim()\n);\n\nconst tresCategoriasCorretas =\n    dados.opcoes.length === 3 &&\n    categoriasEsperadas.every(categoria =>\n        categoriasRecebidas.includes(categoria)\n    );\n\n// Aprova somente se todas as opções forem válidas\nconst aprovada =\n    tresCategoriasCorretas &&\n    dados.opcoes.every(opcao =>\n        opcao.dentro_do_orcamento &&\n        opcao.dentro_da_faixa_categoria\n    );\n\n// Identifica opções inválidas\nconst opcoesInvalidas = dados.opcoes.filter(opcao =>\n    !opcao.dentro_do_orcamento ||\n    !opcao.dentro_da_faixa_categoria\n);\n\n// Corrige a recomendação\nconst recomendacaoOriginal = dados.recomendada;\n\nconst prioridade = [\n    \"intermediaria\",\n    \"economica\",\n    \"premium\"\n];\n\nconst recomendada = aprovada\n    ? recomendacaoOriginal\n    : null;\n\ndados.recomendada = recomendada;\n\nif (!aprovada) {\n    dados.justificativa =\n        \"As opções não atenderam a todos os critérios de validação. É necessário gerar novas sugestões.\";\n}\n\ndados.validacao_orcamento = {\n    aprovada,\n    quantidade_opcoes_validas:\n        dados.opcoes.filter(opcao =>\n            opcao.dentro_do_orcamento &&\n            opcao.dentro_da_faixa_categoria\n        ).length,\n    quantidade_opcoes_invalidas: opcoesInvalidas.length,\n    recomendacao_corrigida:\n        recomendacaoOriginal !== recomendada\n};\n\n// Prepara o feedback para uma futura nova tentativa\ndados.feedback_correcao = opcoesInvalidas.map(opcao => {\n    const faixa = faixas[String(opcao.categoria).toLowerCase().trim()];\n\n    const problemas = [];\n\n    if (!opcao.dentro_do_orcamento) {\n        problemas.push(\"ultrapassa o orçamento total\");\n    }\n\n    if (!opcao.dentro_da_faixa_categoria && faixa) {\n        const minimo = orcamento * faixa.minimo;\n        const maximo = orcamento * faixa.maximo;\n\n        problemas.push(\n            `fora da faixa da categoria: total esperado entre R$ ${minimo.toFixed(2)} e R$ ${maximo.toFixed(2)}`\n        );\n    }\n\n    return `${opcao.categoria}: ${problemas.join(\"; \")}.`;\n}).join(\" \");\n\nif (!dados.observacoes) {\n    dados.observacoes = \"\";\n}\n\nif (!aprovada) {\n    dados.observacoes +=\n        \" As sugestões precisam ser refeitas porque não atenderam aos critérios de validação.\";\n}\n\nreturn [\n    {\n        json: dados\n    }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -64
+      ],
+      "id": "00e19c66-0819-4117-984a-c1b93dcd2e16",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2aa32775-6a24-4ce8-bc56-bc8a7891edf3",
+              "leftValue": "={{ $json.validacao_orcamento.aprovada }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        -64
+      ],
+      "id": "5abcf7e1-21b1-4d00-bbda-d50bd870a985",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst dados = $input.first().json;\n\n// Recupera o briefing original enviado pelo usuário\nconst briefingOriginal =\n  $(\"When chat message received\").first().json.chatInput;\n\n// Recupera o número da tentativa atual\nconst tentativaAtual = Number(dados.tentativa || 1);\nconst proximaTentativa = tentativaAtual + 1;\n\n// Limite de três gerações no total\nif (proximaTentativa > 3) {\n  return [{\n    json: {\n      ...dados,\n      tentativa: tentativaAtual,\n      limite_atingido: true,\n      status: \"nao_atendido\",\n      recomendada: null,\n      mensagem:\n        \"Não foi possível gerar três opções que atendam a todos os critérios após três tentativas.\"\n    }\n  }];\n}\n\n// Monta a nova solicitação\nconst novoBriefing = `\nBRIEFING ORIGINAL DO USUÁRIO:\n${briefingOriginal}\n\nTENTATIVA: ${proximaTentativa} de 3.\n\nFEEDBACK DA VALIDAÇÃO ANTERIOR:\n${dados.feedback_correcao}\n\nINSTRUÇÕES:\nGere novamente as três opções de hospedagem.\nMantenha exatamente o destino, a quantidade de pessoas,\na quantidade de noites e o orçamento do briefing original.\n\nCorrija todos os problemas apontados no feedback.\nRespeite as faixas de preço de cada categoria.\nNão repita os valores inválidos da tentativa anterior.\n\nRetorne exclusivamente o JSON no formato exigido\npelo System Message.\n`;\n\nreturn [{\n  json: {\n    chatInput: novoBriefing,\n    briefing_original: briefingOriginal,\n    tentativa: proximaTentativa,\n    feedback_correcao: dados.feedback_correcao\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        32
+      ],
+      "id": "5435ac5c-1694-4a80-829b-276defbb5692",
+      "name": "Preparar nova tentativa"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b0c54855-ebf1-49bf-b5da-0e6c16affc1a",
+              "leftValue": "={{ $json.limite_atingido === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        176
+      ],
+      "id": "69ee0cab-f77c-437c-8329-ea7bf249f2f0",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst dados = $input.first().json;\n\nreturn [{\n  json: {\n    status: \"aprovado\",\n    mensagem: \"As três opções de hospedagem foram aprovadas na validação.\",\n    resultado: dados\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -208
+      ],
+      "id": "bdf85600-9855-4eb8-a5a2-d3a49d37497d",
+      "name": "Resposta aprovada"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst dados = $input.first().json;\n\nreturn [{\n  json: {\n    status: \"nao_atendido\",\n    mensagem: \"Não foi possível gerar três opções que respeitassem todos os critérios após três tentativas.\",\n    destino: dados.destino,\n    orcamento_hospedagem: dados.orcamento_hospedagem,\n    observacoes: dados.observacoes,\n    validacao_orcamento: dados.validacao_orcamento,\n    recomendada: null\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        64
+      ],
+      "id": "ea79b3cb-0725-40bc-83ff-d6bae2d083e5",
+      "name": "Resposta não aprovada"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Resposta aprovada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar nova tentativa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar nova tentativa": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Resposta não aprovada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "98848bb0-2b05-4c56-b9ce-68dcc8e33828",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9c08a653b3760ab0533554f7d404cee44a227fbd706bc244c0ce66ccd8da579d"
+  },
+  "nodeGroups": [],
+  "id": "evJHC7MVFGQRtYyc",
+  "tags": []
+}
